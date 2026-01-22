@@ -1,12 +1,8 @@
 import os
 import sys
 
-# Add the parent directory (root) to sys.path so we can import 'backend'
-# Vercel places the function in /var/task/api/index.py (usually), 
-# so '..' is the root of the project.
-sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+# Add the backend directory to sys.path so 'app' is a top-level module
+# This replicates the local behavior where we run uvicorn from the backend folder
+sys.path.append(os.path.join(os.path.dirname(__file__), '../backend'))
 
-# Import the FastAPI app
-# We assume the user's structure is backend/app/main.py
-# So the package is backend.app.main
-from backend.app.main import app
+from app.main import app
