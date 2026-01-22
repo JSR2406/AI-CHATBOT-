@@ -46,7 +46,8 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
                     className
                 )}
                 {...hoverProps}
-                {...props}
+                {...hoverProps}
+                {...props as any}
             >
                 {children}
             </Component>

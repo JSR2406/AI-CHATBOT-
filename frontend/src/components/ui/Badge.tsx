@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-    variant?: 'default' | 'primary' | 'success' | 'warning' | 'error' | 'info';
+    variant?: BadgeVariant;
     size?: 'sm' | 'md' | 'lg';
     pulse?: boolean;
     icon?: React.ReactNode;
@@ -16,7 +16,9 @@ const variantStyles = {
     warning: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
     error: 'bg-red-500/20 text-red-300 border-red-500/30',
     info: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-};
+} as const;
+
+type BadgeVariant = keyof typeof variantStyles;
 
 const sizeStyles = {
     sm: 'px-2 py-0.5 text-xs',
@@ -45,7 +47,7 @@ export const Badge: React.FC<BadgeProps> = ({
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-            {...props}
+            {...props as any}
         >
             {pulse && (
                 <span className="relative flex h-2 w-2">
