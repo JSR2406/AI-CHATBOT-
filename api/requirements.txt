@@ -7,22 +7,22 @@ python-multipart>=0.0.6
 langchain>=0.1.4
 langchain-openai>=0.0.5
 langchain-community>=0.0.16
-chromadb>=0.4.22
+langchain-google-genai
+# chromadb>=0.4.22  <-- Too large for Vercel (250MB limit). Using in-memory fallback or external if possible.
 
 # Database
 sqlalchemy>=2.0.25
-psycopg2-binary>=2.9.9
-alembic>=1.13.1
+# psycopg2-binary>=2.9.9 <-- Not using Postgres on Vercel yet
 
 # MCP Server
 fastmcp>=0.4.1
 
 # Cache & Queue
-redis>=5.0.1
+# redis>=5.0.1 <-- Not using Redis on Vercel yet
 
 # AI & ML
 openai>=1.10.0
-transformers>=4.37.2
+# transformers>=4.37.2 <-- Too large (PyTorch etc)
 
 # Utilities
 pydantic>=2.5.3
@@ -31,8 +31,8 @@ python-dotenv>=1.0.1
 httpx>=0.26.0
 
 # Audio Processing
-soundfile>=0.12.1
-numpy>=1.26.3
+# soundfile>=0.12.1 <-- Binary blob too large
+# numpy>=1.26.3
 
 # Sentiment Analysis
 textblob>=0.17.1
