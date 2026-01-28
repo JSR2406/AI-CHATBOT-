@@ -10,7 +10,8 @@ from pathlib import Path
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings, ChatOpenAI
-from langchain_chroma import Chroma
+# langchain_chroma is imported conditionally in the vectorstore property
+# to allow the service to work without ChromaDB on Vercel
 from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage, SystemMessage
 
