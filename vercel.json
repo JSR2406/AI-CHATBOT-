@@ -1,5 +1,6 @@
 {
-    "framework": "vite",
+    "buildCommand": "cd frontend && npm install && npm run build",
+    "outputDirectory": "frontend/dist",
     "rewrites": [
         {
             "source": "/api/(.*)",
@@ -21,13 +22,5 @@
             "source": "/(.*)",
             "destination": "/index.html"
         }
-    ],
-    "functions": {
-        "api/*.py": {
-            "maxDuration": 30,
-            "includeFiles": "backend/**"
-        }
-    },
-    "buildCommand": "cd frontend && npm install && npm run build",
-    "outputDirectory": "frontend/dist"
+    ]
 }
