@@ -2,59 +2,63 @@ import os
 import sys
 from pathlib import Path
 
-# Get the absolute path to the backend directory
+# Simple diagnostic response builder
+def make_response(data):
+    import json
+    return json.dumps(data, indent=2)
+
+# Get path info
 ROOT_DIR = Path(__file__).parent.parent
 BACKEND_DIR = ROOT_DIR / "backend"
 
-# Add backend to the path for imports
+# Try to set up the environment
 sys.path.insert(0, str(BACKEND_DIR))
-
-# Set default environment variables if not set
 os.environ.setdefault('LLM_PROVIDER', 'google')
 os.environ.setdefault('DATABASE_URL', 'sqlite:////tmp/chatbot.db')
 os.environ.setdefault('CHROMA_PERSIST_DIR', '/tmp/chroma')
 
+# Store import error if any
+import_error = None
+
 try:
     from app.main import app
-except ImportError as e:
-    # If imports fail, create a minimal diagnostic app
+except Exception as e:
+    import_error = str(e)
+    import traceback
+    error_traceback = traceback.format_exc()
+    
+    # Create fallback FastAPI app
     from fastapi import FastAPI
     from fastapi.responses import JSONResponse
+    from fastapi.middleware.cors import CORSMiddleware
     
-    app = FastAPI(title="API Diagnostic")
+    app = FastAPI(title="AI Chatbot - Diagnostic Mode")
+    
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     
     @app.get("/")
     async def root():
         return JSONResponse({
-            "status": "error",
-            "error": str(e),
-            "backend_dir": str(BACKEND_DIR),
-            "exists": BACKEND_DIR.exists(),
-            "sys_path": sys.path[:5],
-            "env_vars": {
-                "LLM_PROVIDER": os.environ.get("LLM_PROVIDER"),
-                "GOOGLE_API_KEY": "***" if os.environ.get("GOOGLE_API_KEY") else None
-            }
+            "status": "diagnostic_mode",
+            "error": import_error,
+            "traceback": error_traceback[-500:],
+            "backend_exists": BACKEND_DIR.exists(),
+            "backend_path": str(BACKEND_DIR),
+            "api_key_set": bool(os.environ.get("GOOGLE_API_KEY")),
+            "llm_provider": os.environ.get("LLM_PROVIDER")
         })
     
     @app.get("/api/{path:path}")
-    async def api_catch_all(path: str):
+    @app.post("/api/{path:path}")
+    async def api_fallback(path: str):
         return JSONResponse({
-            "status": "error", 
-            "error": str(e),
+            "status": "error",
+            "message": f"Backend failed to load: {import_error}",
             "path": path
-        })
-except Exception as e:
-    from fastapi import FastAPI
-    from fastapi.responses import JSONResponse
-    
-    app = FastAPI(title="API Error")
-    
-    @app.get("/")
-    @app.get("/api/{path:path}")
-    async def error_handler(path: str = ""):
-        return JSONResponse({
-            "status": "error",
-            "error": str(e),
-            "type": type(e).__name__
-        })
+        }, status_code=503)
