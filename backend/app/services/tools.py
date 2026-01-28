@@ -3,7 +3,7 @@ Tools Service - External integrations for Weather, Finance, and Media Generation
 """
 
 import requests
-import yfinance as yf
+# import yfinance as yf (moved to avoid load error)
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 from app.core.config import settings
@@ -44,6 +44,7 @@ class ToolsService:
     async def get_market_data(self, symbol: str) -> Dict[str, Any]:
         """Fetch market data for a symbol (stocks/crypto)."""
         try:
+            import yfinance as yf
             ticker = yf.Ticker(symbol)
             info = ticker.fast_info
             history = ticker.history(period="1d")
