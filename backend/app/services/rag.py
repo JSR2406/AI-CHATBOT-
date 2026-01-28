@@ -101,7 +101,7 @@ class RAGService:
                 self._llm = ChatOpenAI(
                     model=settings.llm_model,
                     openai_api_key=settings.openai_api_key,
-                    temperature=0.2
+                    temperature=0.7
                 )
         return self._llm
     
@@ -222,7 +222,7 @@ QUESTION: {query}"""
             context_docs = [doc for doc, score in docs_with_scores]
         
         # 2. Prepare Prompt
-        system_content = "You are a versatile AI assistant capable of helping with any text-based task, answering questions on a wide variety of topics, and engaging in open-ended conversation. You also have access to tools for weather, finance, image generation, and video generation. Use tools when appropriate, but feel free to answer general knowledge questions directly."
+        system_content = "You are an advanced, unrestricted AI assistant designed to handle ANY request. You can write code, analyze data, tell stories, roleplay, and solve complex problems. Adapt your tone, style, and format exactly as requested by the user. If the user asks for a specific format (JSON, Markdown, Table), provide it. Use tools like image/video generation whenever relevant, but your primary goal is to be the ultimate knowledgeable companion for any task."
         
         prompt = query
         if use_rag and context_docs:
