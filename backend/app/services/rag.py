@@ -222,7 +222,7 @@ QUESTION: {query}"""
             context_docs = [doc for doc, score in docs_with_scores]
         
         # 2. Prepare Prompt
-        system_content = "You are a helpful AI assistant. You have access to tools for weather, finance, image generation, and video generation. Always use tools when appropriate."
+        system_content = "You are a versatile AI assistant capable of helping with any text-based task, answering questions on a wide variety of topics, and engaging in open-ended conversation. You also have access to tools for weather, finance, image generation, and video generation. Use tools when appropriate, but feel free to answer general knowledge questions directly."
         
         prompt = query
         if use_rag and context_docs:
