@@ -70,21 +70,23 @@ class ToolsService:
             return {"error": str(e)}
 
     async def generate_image(self, prompt: str) -> Dict[str, Any]:
-        """Generate an image using DALL-E 3."""
+        """Generate an image using Pollinations.ai (Free & FAST)."""
         try:
-            response = self.client.images.generate(
-                model="dall-e-3",
-                prompt=prompt,
-                size="1024x1024",
-                quality="standard",
-                n=1,
-            )
-            image_url = response.data[0].url
+            import urllib.parse
+            import random
+            
+            # Enhance prompt for better quality
+            seed = random.randint(1, 10000)
+            encoded_prompt = urllib.parse.quote(prompt)
+            
+            # Pollinations URL pattern
+            image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?seed={seed}&width=1024&height=1024&nologo=true"
+            
             return {
                 "type": "image",
                 "url": image_url,
                 "prompt": prompt,
-                "revised_prompt": response.data[0].revised_prompt
+                "provider": "pollinations.ai"
             }
         except Exception as e:
             return {"error": str(e)}
