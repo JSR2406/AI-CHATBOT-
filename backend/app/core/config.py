@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     # LLM Settings
     llm_provider: str = "google" # "openai" or "google"
     llm_model: str = "gpt-4o-mini"
-    google_llm_model: str = "models/gemini-1.5-flash"
+    google_llm_model: str = "gemini-pro"
     google_embedding_model: str = "models/text-embedding-004"
 
     
