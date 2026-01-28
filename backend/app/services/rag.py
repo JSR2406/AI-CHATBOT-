@@ -234,11 +234,20 @@ QUESTION: {query}"""
         from app.core.tools_schema import tool_definitions
         import json
         
+        print(f"DEBUG: Initializing LLM with provider sent={settings.llm_provider}")
+        
         # Convert JSON schema tool definitions to LangChain-compatible tools
         # For simplicity, we'll keep the manual dispatch for now but use LC to generate calls
-        llm_with_tools = self.llm.bind_tools(tool_definitions)
-        
-        response = llm_with_tools.invoke(messages)
+        try:
+             llm_with_tools = self.llm.bind_tools(tool_definitions)
+             print("DEBUG: Tools bound to LLM")
+             
+             print("DEBUG: Invoking LLM...")
+             response = llm_with_tools.invoke(messages)
+             print(f"DEBUG: LLM Response received: {response}")
+        except Exception as e:
+             print(f"DEBUG: Error invoking LLM: {e}")
+             raise e
         
         # 4. Handle Tool Calls
         tool_outputs = []
