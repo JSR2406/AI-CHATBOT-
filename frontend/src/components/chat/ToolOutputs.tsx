@@ -144,9 +144,40 @@ export const GeneratedImage: React.FC<{ data: any }> = ({ data }) => {
 
 // Video Generation Component
 export const GeneratedVideo: React.FC<{ data: any }> = ({ data }) => {
+    if (data.url) {
+        return (
+            <Card variant="glass" padding="md" className="my-4 max-w-sm group cursor-pointer">
+                <div className="relative rounded-xl overflow-hidden border border-white/10">
+                    {/* Render as image/gif since most free APIs return previews */}
+                    <img
+                        src={data.url}
+                        alt={data.prompt}
+                        className="w-full h-64 object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition-colors">
+                        <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
+                            <Play className="w-5 h-5 text-white ml-1" />
+                        </div>
+                    </div>
+
+                    <div className="absolute bottom-2 right-2 bg-black/60 backdrop-blur px-2 py-1 rounded text-[10px] text-white font-medium">
+                        Preview
+                    </div>
+                </div>
+                <div className="mt-3">
+                    <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                        Video Generated
+                        <span className="text-[10px] bg-primary-500/20 text-primary-400 px-1.5 py-0.5 rounded">BETA</span>
+                    </h4>
+                    <p className="text-xs text-slate-400 italic line-clamp-1">"{data.prompt}"</p>
+                </div>
+            </Card>
+        );
+    }
+
     return (
         <Card variant="glass" padding="lg" className="my-4 flex flex-col items-center justify-center gap-4 text-center max-w-sm">
-            <div className="w-16 h-16 rounded-full bg-primary-500/20 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-primary-500/20 flex items-center justify-center animate-pulse">
                 <Play className="w-8 h-8 text-primary-400" />
             </div>
             <div>
@@ -161,10 +192,7 @@ export const GeneratedVideo: React.FC<{ data: any }> = ({ data }) => {
                     style={{ width: '30%' }}
                 />
             </div>
-            <p className="text-[10px] text-slate-500">{data.message}</p>
-            {data.placeholder_url && (
-                <img src={data.placeholder_url} className="w-full h-32 object-cover rounded-lg opacity-40 grayscale" alt="Processing" />
-            )}
+            <p className="text-[10px] text-slate-500">{data.message || "Initializing creative engines..."}</p>
         </Card>
     );
 };

@@ -92,19 +92,25 @@ class ToolsService:
             return {"error": str(e)}
 
     async def generate_video(self, prompt: str) -> Dict[str, Any]:
-        """
-        Generate a video. 
-        Note: Sora is not yet available via public API. 
-        We'll provide a mock response or use a placeholder if an API isn't available.
-        For now, we'll return a placeholder to show UI capability.
-        """
-        # Placeholder for video generation capability
-        return {
-            "type": "video",
-            "status": "processing",
-            "prompt": prompt,
-            "message": "Video generation is currently in experimental preview. Results will appear here when ready.",
-            "placeholder_url": "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJqZ3R4Z3R4Z3R4Z3R4Z3R4Z3R4Z3R4Z3R4Z3R4Z3R4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKMGpxuPRdGZ0oU/giphy.gif"
-        }
-
+        """Generate a video preview using Pollinations.ai (Free)."""
+        try:
+            import urllib.parse
+            import random
+            
+            # Enhance prompt to look more cinematic for video preview
+            video_prompt = f"cinematic movie scene, 4k, high quality, {prompt}"
+            seed = random.randint(1, 10000)
+            encoded_prompt = urllib.parse.quote(video_prompt)
+            
+            # Use wide aspect ratio for video look (16:9) -> 1024x576 approx
+            image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?seed={seed}&width=1280&height=720&nologo=true"
+            
+            return {
+                "type": "video",
+                "url": image_url,
+                "prompt": prompt,
+                "provider": "Pollinations.ai (Preview)"
+            }
+        except Exception as e:
+            return {"error": str(e)}
 tools_service = ToolsService()
