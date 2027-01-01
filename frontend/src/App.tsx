@@ -10,7 +10,6 @@ import {
     PlusCircle,
     FileText,
     Sparkles,
-    Upload,
     TrendingUp,
     Users,
     Clock
@@ -24,12 +23,9 @@ import ChatInput from './components/chat/ChatInput';
 import { Card, CardHeader, CardTitle, CardContent } from './components/ui/Card';
 import { Badge } from './components/ui/Badge';
 import Button from './components/ui/Button';
-import Switch from './components/ui/Switch';
-import Slider from './components/ui/Slider';
 import FileDropZone from './components/ui/FileDropZone';
 import FeedbackModal from './components/ui/FeedbackModal';
 import { ThemeToggleWithLabel } from './components/ui/ThemeToggle';
-import { WaveformVisualizer } from './components/voice/VoiceButton';
 
 type Tab = 'chat' | 'voice' | 'analytics' | 'settings';
 
@@ -42,8 +38,8 @@ const navItems = [
 
 const quickSuggestions = [
     'What can you help me with?',
-    'Tell me about RAG',
-    'How does voice chat work?',
+    'What was my previous message?',
+    'How does this work?',
 ];
 
 // Chat Page Component
@@ -57,6 +53,7 @@ const ChatPage: React.FC = () => {
         uploadDocument,
         submitFeedback
     } = useChatContext();
+    const [useRag,setUseRag] = useState(true);
     const [showFeedbackModal, setShowFeedbackModal] = useState(false);
     const [feedbackMessageId, setFeedbackMessageId] = useState<number | null>(null);
 
@@ -74,11 +71,11 @@ const ChatPage: React.FC = () => {
         }
     };
 
-    const handleFeedback = (messageId: number, rating: number) => {
+    const handleFeedback = async (messageId: number, rating: number) => {
         if (rating === 1) {
             // Quick thumbs up
-            submitFeedback(messageId, rating, ['helpful']);
-            toast.success('Thanks for the feedback!');
+            try { await submitFeedback(messageId,rating,['helpful']); toast.success('Feedback saved in this session'); }
+            catch { toast.error('Feedback was not saved'); }
         } else {
             // Open modal for detailed feedback
             setFeedbackMessageId(messageId);
@@ -86,9 +83,10 @@ const ChatPage: React.FC = () => {
         }
     };
 
-    const handleFeedbackSubmit = (rating: number, tags: string[], _comment: string) => {
+    const handleFeedbackSubmit = async (rating: number, tags: string[], _comment: string) => {
         if (feedbackMessageId) {
-            submitFeedback(feedbackMessageId, rating, tags);
+            try { await submitFeedback(feedbackMessageId,rating,tags); toast.success("Feedback saved in this session"); }
+            catch { toast.error("Feedback was not saved"); return; }
         }
         setShowFeedbackModal(false);
     };
@@ -109,6 +107,7 @@ const ChatPage: React.FC = () => {
                 )}
             </AnimatePresence>
 
+            <p className="px-4 py-2 text-xs text-slate-400">Local demo only: exact text search in your current tab’s session, limited retained history, no AI provider, media generation, web tools or voice. Do not upload private material.</p>
             {/* Chat messages */}
             <ChatWindow
                 messages={messages}
@@ -120,8 +119,9 @@ const ChatPage: React.FC = () => {
 
             {/* Input area */}
             <div className="p-4 border-t border-dark-700/50 bg-dark-900/50 backdrop-blur-xl">
+                <label className="flex items-center gap-2 text-xs text-slate-300 mb-2"><input type="checkbox" checked={useRag} onChange={e=>setUseRag(e.target.checked)}/> Search uploaded session documents</label>
                 <ChatInput
-                    onSend={sendMessage}
+                    onSend={message=>void sendMessage(message,useRag)}
                     onFileUpload={handleFileUpload}
                     isLoading={isLoading}
                     suggestions={messages.length === 0 ? quickSuggestions : []}
@@ -139,12 +139,10 @@ const ChatPage: React.FC = () => {
     );
 };
 
-import VoiceChat from './components/voice/VoiceChat';
-
-// Voice Page Component
-const VoicePage: React.FC = () => {
-    return <VoiceChat />;
-};
+// Microphone capture and remote speech endpoints are disabled.
+const VoicePage: React.FC = () => (
+    <div className="p-6 text-slate-300">Voice recording and speech synthesis are disabled in the local demo.</div>
+);
 
 // Analytics Page with cards
 const AnalyticsPage: React.FC = () => {
@@ -258,140 +256,38 @@ const AnalyticsPage: React.FC = () => {
     );
 };
 
-// Settings Page with enhanced controls
+// Local configuration has no provider credentials or model settings.
 const SettingsPage: React.FC = () => {
-    const { uploadDocument } = useChatContext();
-    const [useRag, setUseRag] = useState(true);
-    const [voiceSpeed, setVoiceSpeed] = useState(1);
-    const [temperature, setTemperature] = useState(0.7);
-    const [isUploading, setIsUploading] = useState(false);
-
-    const handleFileUpload = async (file: File) => {
+    const {uploadDocument}=useChatContext();
+    const [isUploading,setIsUploading]=useState(false);
+    const handleFileUpload=async(file:File)=>{
         setIsUploading(true);
-        try {
-            const result = await uploadDocument(file);
-            toast.success(`Uploaded ${result.filename}`, {
-                description: `${result.chunkCount} chunks processed`,
-            });
-        } catch {
-            toast.error('Upload failed');
-        } finally {
-            setIsUploading(false);
-        }
+        try {const result=await uploadDocument(file);toast.success(`Indexed ${result.filename}`);}
+        catch{toast.error("Document was not indexed. Use UTF-8 text up to 40,000 bytes.");}
+        finally{setIsUploading(false);}
     };
-
-    return (
-        <motion.div
-            className="p-6 space-y-6 overflow-y-auto max-w-3xl mx-auto"
-            variants={fadeInScale}
-            initial="hidden"
-            animate="visible"
-        >
-            <h2 className="text-2xl font-bold gradient-text">Settings</h2>
-
-            {/* Document Upload */}
-            <Card variant="glass" padding="lg">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Upload className="w-5 h-5" />
-                        Knowledge Base
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-slate-400 mb-4">
-                        Upload documents to enhance AI responses with your custom knowledge.
-                    </p>
-                    <FileDropZone
-                        onFileDrop={handleFileUpload}
-                        isUploading={isUploading}
-                    />
-                </CardContent>
-            </Card>
-
-            {/* AI Settings */}
-            <Card variant="glass" padding="lg">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Sparkles className="w-5 h-5" />
-                        AI Behavior
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <Switch
-                        checked={useRag}
-                        onChange={setUseRag}
-                        label="Use RAG"
-                        description="Enhance responses with uploaded documents"
-                    />
-
-                    <Slider
-                        label="Temperature"
-                        value={temperature}
-                        onChange={setTemperature}
-                        min={0}
-                        max={1}
-                        step={0.1}
-                        valueFormatter={(v) => v.toFixed(1)}
-                    />
-
-                    <div className="pt-2 border-t border-dark-700/50">
-                        <p className="text-xs text-slate-500">
-                            Lower temperature = more focused responses<br />
-                            Higher temperature = more creative responses
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* Voice Settings */}
-            <Card variant="glass" padding="lg">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Mic className="w-5 h-5" />
-                        Voice Settings
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <Slider
-                        label="Speech Rate"
-                        value={voiceSpeed}
-                        onChange={setVoiceSpeed}
-                        min={0.5}
-                        max={2}
-                        step={0.25}
-                        valueFormatter={(v) => `${v}x`}
-                    />
-
-                    <div className="flex items-center gap-4">
-                        <span className="text-sm text-slate-400">Voice Preview:</span>
-                        <WaveformVisualizer isActive={false} barCount={5} />
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* Appearance */}
-            <Card variant="glass" padding="lg">
-                <CardHeader>
-                    <CardTitle>Appearance</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <ThemeToggleWithLabel />
-
-                    <div className="flex items-center justify-between py-2">
-                        <span className="text-sm text-slate-300">Animations</span>
-                        <Badge variant="success">Enabled</Badge>
-                    </div>
-                </CardContent>
-            </Card>
-        </motion.div>
-    );
+    return <div className="p-6 space-y-6 overflow-y-auto">
+      <Card variant="glass" padding="lg">
+        <CardHeader><CardTitle>Session document search</CardTitle></CardHeader>
+        <CardContent><p className="text-slate-400 text-sm mb-4">Three text documents per session, 40,000 bytes each. Ephemeral, no remote embeddings.</p>
+          <FileDropZone onFileDrop={handleFileUpload} isUploading={isUploading}/>
+        </CardContent>
+      </Card>
+      <Card variant="glass" padding="lg">
+        <CardHeader><CardTitle>Mode</CardTitle></CardHeader>
+        <CardContent><p className="text-slate-300">Remote AI models, media tools, speech, external services and persistent conversation storage are disabled. A new chat clears the current session.</p></CardContent>
+      </Card>
+      <Card variant="glass" padding="lg">
+        <CardHeader><CardTitle>Appearance</CardTitle></CardHeader><CardContent><ThemeToggleWithLabel/></CardContent>
+      </Card>
+    </div>;
 };
 
 // Main App Component
 const AppContent: React.FC = () => {
     const [activeTab, setActiveTab] = useState<Tab>('chat');
     const [sidebarOpen, setSidebarOpen] = useState(true);
-    const [documentCount] = useState(0);
+    const {documentCount,clearChat}=useChatContext();
 
     const renderPage = () => {
         switch (activeTab) {
@@ -426,7 +322,7 @@ const AppContent: React.FC = () => {
                                 </motion.div>
                                 <div>
                                     <h1 className="font-bold text-white">AI Chatbot</h1>
-                                    <p className="text-xs text-slate-500">RAG-Powered</p>
+                                    <p className="text-xs text-slate-500">Local demo</p>
                                 </div>
                             </div>
                         </div>
@@ -437,6 +333,7 @@ const AppContent: React.FC = () => {
                                 variant="secondary"
                                 className="w-full justify-start"
                                 leftIcon={<PlusCircle className="w-4 h-4" />}
+                                onClick={()=>{void clearChat();setActiveTab("chat");}}
                             >
                                 New Chat
                             </Button>
@@ -504,7 +401,7 @@ const AppContent: React.FC = () => {
                         </motion.button>
                         <div>
                             <h2 className="font-semibold text-white capitalize">{activeTab}</h2>
-                            <p className="text-xs text-slate-500">AI-powered assistant</p>
+                            <p className="text-xs text-slate-500">Session-only text preview</p>
                         </div>
                     </div>
 
@@ -515,7 +412,7 @@ const AppContent: React.FC = () => {
                             animate={{ opacity: 1, x: 0 }}
                         >
                             <Badge variant="success" pulse>
-                                Connected
+                                Local demo
                             </Badge>
                         </motion.div>
                     )}

@@ -1,136 +1,31 @@
-<div align="center">
+# AI Chatbot — isolated local evidence demo
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:1a1f35,100:58A6FF&height=160&section=header&text=AI%20Chatbot&fontSize=40&fontColor=58A6FF&fontAlignY=45&animation=fadeIn"/>
+This review checkpoint preserves the React chat workflow and text-document upload while replacing unsafe, unauthenticated shared history/vector-store and remote-tool paths with an explicitly isolated **local demo**. It is not a production-authenticated conversational AI or a live multimodal provider integration.
 
-# 🤖 AI Chatbot — Multimodal Conversational AI
+## Run locally
 
-**A production-grade multimodal AI chatbot with image generation, video preview, real-time streaming, and Gemini 1.5 Flash backbone — deployed on Vercel.**
-
-[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docker.com)
-[![Gemini](https://img.shields.io/badge/Gemini%201.5%20Flash-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev)
-
-</div>
-
----
-
-## 🧠 Overview
-
-This is a **full-stack multimodal AI chatbot** that combines conversational intelligence with image generation and video preview capabilities. Powered by **Google Gemini 1.5 Flash** for LLM responses and **Pollinations AI** for creative media generation, it delivers a rich, interactive AI experience through a modern React interface.
-
----
-
-## ✨ Features
-
-| Feature | Description |
-|---------|-------------|
-| 🗣️ **Conversational AI** | Streaming chat powered by Gemini 1.5 Flash |
-| 🎨 **Image Generation** | AI-powered image creation via Pollinations API |
-| 🎬 **Video Preview** | Dynamic video content integration and preview |
-| ⚡ **Real-time Streaming** | Server-sent events for live response streaming |
-| 🐳 **Dockerized** | Full Docker Compose setup for dev & production |
-| 📱 **Responsive UI** | Modern frontend with mobile-first design |
-
----
-
-## 🛠️ Tech Stack
-
-### Backend
-| Technology | Purpose |
-|------------|---------|
-| **Python 3.10+** | Core language |
-| **FastAPI** | REST API & streaming endpoints |
-| **Google Gemini 1.5 Flash** | LLM backbone |
-| **Pollinations AI** | Image & media generation |
-| **Docker + Uvicorn** | Containerization & ASGI server |
-
-### Frontend
-| Technology | Purpose |
-|------------|---------|
-| **React** | Component-based UI |
-| **JavaScript** | Frontend logic |
-| **Vercel** | Deployment platform |
-
----
-
-## 📁 Project Structure
-
-```
-AI-CHATBOT-/
-├── api/                    # Standalone API utilities
-├── backend/                # FastAPI application
-│   ├── main.py             # App entry point & routes
-│   ├── gemini_handler.py   # Gemini 1.5 Flash integration
-│   ├── media_handler.py    # Image/video generation
-│   └── requirements.txt
-├── frontend/               # React application
-│   ├── src/
-│   │   ├── components/     # Chat UI components
-│   │   └── App.jsx         # Root component
-│   └── package.json
-├── docker-compose.yml      # Multi-service orchestration
-└── vercel.json             # Deployment config
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- Docker & Docker Compose
-- Google Gemini API Key
-
-### Local Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/JSR2406/AI-CHATBOT-.git
-cd AI-CHATBOT-
-
-# Backend setup
+```sh
 cd backend
-pip install -r requirements.txt
-echo "GEMINI_API_KEY=your_key_here" > .env
-uvicorn main:app --reload --port 8000
-
-# Frontend setup (new terminal)
-cd frontend
-npm install
+python -m pip install -r requirements-local.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+# In another terminal, from frontend:
+npm ci
 npm run dev
 ```
 
-### Docker Setup
+Open http://localhost:5173. The UI creates an ephemeral session in the current tab. Upload a UTF-8 .txt, .md, .text or .csv file, ask about its wording, or ask “What was my previous message?”. The answer quotes exact matching session-document excerpts with filename/chunk references or explicitly abstains. Lexical overlap is not independent factual verification. Start a new chat to discard the previous capability and request clearing the server session. No remote model, embeddings, external tools, image/video generation, voice or persistent conversation database is connected.
 
-```bash
-docker-compose up --build
-```
+Optional local container: `docker compose up --build` starts the API bound to host loopback; use the frontend dev command separately. Existing historical PostgreSQL/Redis volumes and model code are not migrated or deleted by this checkpoint. Do not expose the development API to the public. Historical deployment URLs are not evidence this branch is deployed.
 
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8000
-- API Docs: http://localhost:8000/docs
+## API and controls
 
----
+- POST /api/v1/sessions returns a public session ID and an opaque bearer capability once; no user identity or account login is provided. Subsequent chat, document upload/list, feedback, history, one-session listing and clear use both session ID and Authorization: Bearer capability. The capability stays in the mounted browser tab, not localStorage or a URL; only its digest is stored server-side.
+- POST /api/v1/chat accepts a bounded text message and optional UUID request ID; identical retained requests replay, changed input conflicts. A first turn without a session may also create a capability.
+- POST /api/v1/upload uses multipart session_id + file; three files per session, each ≤40,000 UTF-8 bytes. Same-session duplicate content reuses its document ID. Exact local lexical search returns up to three evidence chunks. Unknown evidence is not invented.
+- Maximum 64 process-local sessions; 30-minute idle TTL (expired entries removed during subsequent access); 30 operations/minute per session; at most 24 messages and 24,000 message characters retained. Feedback and replay records are pruned with the history. 64 KiB request-body limit validated before JSON/multipart parsing. Clear deletes the in-memory session. Structured errors omit raw inputs and provider exception details.
+- CHATBOT_MODE defaults to local_demo. Other values fail closed. Legacy remote paths and all voice routes fail closed; no Pollinations URL embedding the user's prompt is returned. There is no live-provider opt-in in this revision. Prior live smoke scripts are retired in favor of synthetic tests.
+- In-process memory is deliberately ephemeral and isolated. Server restarts or routing to another process lose the session, and global capacity is not IP/account abuse protection. There is no shared distributed state, persistent account authentication, real RAG model or public deployment guarantee. Do not upload sensitive or private documents in this demo. Real multi-tenant SaaS requires verified login/authorization, isolated storage and retention/deletion controls, per-account quotas, network and concurrency testing, approved provider/privacy/budget policy, and independent security review.
 
-## 🔑 Environment Variables
+## Verification
 
-```env
-GEMINI_API_KEY=your_google_gemini_api_key
-POLLINATIONS_API_URL=https://image.pollinations.ai
-```
-
----
-
-## 👨‍💻 Author
-
-**Janmejay Singh Rathore**
-- 🐙 GitHub: [@JSR2406](https://github.com/JSR2406)
-- 💼 LinkedIn: [janmejay-singh-rathore](https://linkedin.com/in/janmejay-singh-rathore)
-- 📧 Email: janmejaysingh2406@gmail.com
-
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:58A6FF,100:0D1117&height=100&section=footer"/>
-</div>
+From repository root: `python -m pytest -q` after installing backend/requirements-local.txt, then `cd frontend && npm ci && npm run build`. New PR CI runs synthetic API tests and production frontend build without model credentials or deployment. Backend tests use an isolated in-memory store, FastAPI TestClient, synthetic documents and clock. They cover capability isolation, replay, previous-message recall, lexical evidence, limits, TTL, deletion, feedback and disabled providers. The full runtime model/voice/database features have not been activated or tested in this checkpoint.
