@@ -172,6 +172,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                         placeholder={placeholder}
                         disabled={isLoading}
                         rows={1}
+                        maxLength={4000}
                         className={cn(
                             'w-full bg-transparent text-white resize-none',
                             'placeholder:text-slate-500',

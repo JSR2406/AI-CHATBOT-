@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     # Application
     app_name: str = "AI Chatbot Platform"
     debug: bool = False
+    chatbot_mode: str = "local_demo"  # other values fail closed; no remote mode in this checkpoint
     secret_key: str = "change-me-in-production"
     api_v1_prefix: str = "/api/v1"
     

@@ -111,7 +111,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                             Start a conversation
                         </h3>
                         <p className="text-sm text-slate-400 max-w-sm">
-                            Send a message to begin chatting with the AI assistant.
+                            Start a local session or upload a text document. No remote model is active.
                             Upload documents to enable context-aware responses.
                         </p>
                     </motion.div>

@@ -37,7 +37,8 @@ class RAGService:
     
     @property
     def embeddings(self):
-        """Lazy-load embeddings."""
+        """Legacy remote path disabled pending scoped authorization."""
+        raise RuntimeError("External embeddings disabled in the local demo")
         if self._embeddings is None:
             if settings.llm_provider == "google":
                 from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -54,7 +55,8 @@ class RAGService:
     
     @property
     def vectorstore(self):
-        """Lazy-load or create vector store. Handles missing Chroma dependency."""
+        """Legacy shared vector store unavailable in the local demo."""
+        raise RuntimeError("Shared vector store disabled in the local demo")
         if self._vectorstore is None:
             try:
                 # Try importing Chroma (might fail on Vercel if large deps are missing)
@@ -86,7 +88,8 @@ class RAGService:
     
     @property
     def llm(self):
-        """Lazy-load the appropriate LLM based on settings."""
+        """Legacy remote model unavailable in the local demo."""
+        raise RuntimeError("External AI provider disabled in the local demo")
         if self._llm is None:
             if settings.llm_provider == "google":
                 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -212,6 +215,7 @@ QUESTION: {query}"""
         Main chat entry point with tool calling and RAG support.
         Supports both OpenAI and Google Gemini.
         """
+        raise RuntimeError("External AI provider disabled in the local demo")
         start_time = time.time()
         
         # 1. Retrieval (if enabled)

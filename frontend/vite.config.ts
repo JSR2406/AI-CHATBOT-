@@ -9,11 +9,12 @@ export default defineConfig({
         react(),
         VitePWA({
             registerType: 'autoUpdate',
+            workbox: { navigateFallbackDenylist: [/^\/api\//], runtimeCaching: [] },
             includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
             manifest: {
                 name: 'AI Chatbot Platform',
                 short_name: 'AIChat',
-                description: 'Advanced RAG-powered AI Assistant with Voice and Vision',
+                description: 'Ephemeral local session document search; no external AI',
                 theme_color: '#0f172a',
                 background_color: '#0f172a',
                 display: 'standalone',
